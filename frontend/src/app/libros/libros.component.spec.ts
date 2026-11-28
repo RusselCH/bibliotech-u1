@@ -1,9 +1,10 @@
+import { API_URL } from '../api.config';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { LibrosComponent } from './libros.component';
 
-const URL = 'http://localhost:8081/api/libros';
+const URL = `${API_URL}/libros`;
 
 describe('LibrosComponent (Pantalla 1 · Catálogo)', () => {
   let fixture: ComponentFixture<LibrosComponent>;
