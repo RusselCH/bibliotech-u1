@@ -1,0 +1,16 @@
+{
+  "name": "bibliotech",
+  "private": true,
+  "description": "Comandos de prueba de BiblioTech (Terminal > Run Task > npm)",
+  "scripts": {
+    "01-backend-mvn-test": "cd backend && .\\mvnw.cmd -B test & cd .. & powershell -NoProfile -ExecutionPolicy Bypass -File docs\\capturar.ps1 -nombre 01-mvn-test",
+    "02-backend-mvn-verify": "cd backend && .\\mvnw.cmd -B verify & cd .. & powershell -NoProfile -ExecutionPolicy Bypass -File docs\\capturar.ps1 -nombre 02-mvn-verify",
+    "03-backend-levantar-api": "cd backend && .\\mvnw.cmd -B spring-boot:run -Dspring-boot.run.profiles=demo",
+    "04-frontend-npm-install": "cd frontend && npm install & cd .. & powershell -NoProfile -ExecutionPolicy Bypass -File docs\\capturar.ps1 -nombre 04-npm-install",
+    "05-frontend-ng-test": "cd frontend && set \"CHROME_BIN=C:\\Program Files\\BraveSoftware\\Brave-Browser\\Application\\brave.exe\" && npx ng test --watch=false --code-coverage & cd .. & powershell -NoProfile -ExecutionPolicy Bypass -File docs\\capturar.ps1 -nombre 05-ng-test",
+    "06-frontend-levantar": "cd frontend && npx ng serve",
+    "07-e2e-cypress": "cd e2e && npm install && npx cypress run & cd .. & powershell -NoProfile -ExecutionPolicy Bypass -File docs\\capturar.ps1 -nombre 07-cypress",
+    "08-api-newman": "npx -y -p newman -p newman-reporter-htmlextra newman run postman\\coleccion.json -e postman\\entorno.json -r cli,htmlextra --reporter-htmlextra-export docs\\evidencias\\newman.html & powershell -NoProfile -ExecutionPolicy Bypass -File docs\\capturar.ps1 -nombre 08-newman",
+    "09-capturar-pantalla": "powershell -NoProfile -ExecutionPolicy Bypass -File docs\\capturar.ps1 -nombre manual-%RANDOM% -espera 6"
+  }
+}

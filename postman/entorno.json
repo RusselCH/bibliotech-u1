@@ -1,0 +1,12 @@
+{
+  "id": "72f06483-0245-4a2d-a543-e8011ac2b87f",
+  "name": "BiblioTech local",
+  "values": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8081/api",
+      "enabled": true
+    }
+  ],
+  "_postman_variable_scope": "environment"
+}

@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: pe.edu.upeu.bibliotech.integracion.LibroControllerTest
+-------------------------------------------------------------------------------
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.294 s -- in pe.edu.upeu.bibliotech.integracion.LibroControllerTest

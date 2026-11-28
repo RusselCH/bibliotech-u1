@@ -1,0 +1,657 @@
+{
+  "info": {
+    "_postman_id": "89e78865-19a7-475a-aeb6-e7e1035aa269",
+    "name": "BiblioTech API",
+    "description": "Pruebas de la API de BiblioTech (Producto Académico U1). Ejecutar con el backend en perfil demo.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Libros (RN-01)",
+      "item": [
+        {
+          "name": "GET lista de libros",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/libros",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "libros"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Es una lista y cada libro trae su estado calculado\", () => {",
+                  "  const libros = pm.response.json();",
+                  "  pm.expect(libros).to.be.an(\"array\");",
+                  "  libros.forEach(l => pm.expect([\"DISPONIBLE\",\"NO DISPONIBLE\"]).to.include(l.estado));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST libro válido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/libros",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "libros"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isbn\": \"978-{{codigo}}\",\n  \"titulo\": \"Software Testing con Newman\",\n  \"autor\": \"Equipo QA\",\n  \"ejemplaresDisponibles\": 3\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 201\", () => pm.response.to.have.status(201));",
+                  "const libro = pm.response.json();",
+                  "pm.test(\"Devuelve id, ISBN y estado DISPONIBLE\", () => {",
+                  "  pm.expect(libro.id).to.be.a(\"number\");",
+                  "  pm.expect(libro.isbn).to.eql(\"978-\" + pm.collectionVariables.get(\"codigo\"));",
+                  "  pm.expect(libro.estado).to.eql(\"DISPONIBLE\");",
+                  "});",
+                  "pm.collectionVariables.set(\"libroId\", libro.id);"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const codigo = String(Date.now()).slice(-8);",
+                  "pm.collectionVariables.set(\"codigo\", codigo);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST libro sin ISBN (error)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/libros",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "libros"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Sin ISBN\",\n  \"autor\": \"Anónimo\",\n  \"ejemplaresDisponibles\": 1\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Mensaje: El ISBN es obligatorio\", () => pm.expect(pm.response.json().mensaje).to.include(\"El ISBN es obligatorio\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST libro con ejemplares negativos (error)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/libros",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "libros"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isbn\": \"978-NEG\",\n  \"titulo\": \"Negativo\",\n  \"autor\": \"Anónimo\",\n  \"ejemplaresDisponibles\": -1\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Mensaje: mayores o iguales a 0\", () => pm.expect(pm.response.json().mensaje).to.include(\"mayores o iguales a 0\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST libro con ISBN repetido (error)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/libros",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "libros"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isbn\": \"978-{{codigo}}\",\n  \"titulo\": \"Copia\",\n  \"autor\": \"Otro\",\n  \"ejemplaresDisponibles\": 1\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Mensaje: Ya existe un libro\", () => pm.expect(pm.response.json().mensaje).to.include(\"Ya existe un libro\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET libro inexistente (error)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/libros/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "libros",
+                "999999"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Mensaje: El libro no existe\", () => pm.expect(pm.response.json().mensaje).to.include(\"El libro no existe\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Estudiantes (RN-02)",
+      "item": [
+        {
+          "name": "POST estudiante válido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/estudiantes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "estudiantes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dni\": \"{{codigo}}\",\n  \"nombre\": \"Lector Newman\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 201\", () => pm.response.to.have.status(201));",
+                  "const e = pm.response.json();",
+                  "pm.test(\"Estado inicial ACTIVO\", () => pm.expect(e.estado).to.eql(\"ACTIVO\"));",
+                  "pm.collectionVariables.set(\"estudianteId\", e.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST estudiante con DNI repetido (error)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/estudiantes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "estudiantes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dni\": \"{{codigo}}\",\n  \"nombre\": \"Duplicado\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Mensaje: Ya existe un estudiante\", () => pm.expect(pm.response.json().mensaje).to.include(\"Ya existe un estudiante\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST estudiante con DNI de 7 dígitos (error)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/estudiantes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "estudiantes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dni\": \"1234567\",\n  \"nombre\": \"Corto\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Mensaje: 8 dígitos\", () => pm.expect(pm.response.json().mensaje).to.include(\"8 dígitos\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Préstamos (RN-03 y RN-04)",
+      "item": [
+        {
+          "name": "POST préstamo válido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/prestamos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "prestamos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estudianteId\": {{estudianteId}},\n  \"libroId\": {{libroId}}\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 201\", () => pm.response.to.have.status(201));",
+                  "const p = pm.response.json();",
+                  "pm.test(\"Préstamo ACTIVO y el libro baja de 3 a 2 ejemplares\", () => {",
+                  "  pm.expect(p.estado).to.eql(\"ACTIVO\");",
+                  "  pm.expect(p.libro.ejemplaresDisponibles).to.eql(2);",
+                  "});",
+                  "pm.collectionVariables.set(\"prestamoId\", p.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST préstamo a estudiante INACTIVO (error)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/prestamos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "prestamos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estudianteId\": 2,\n  \"libroId\": {{libroId}}\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Mensaje: no está ACTIVO\", () => pm.expect(pm.response.json().mensaje).to.include(\"no está ACTIVO\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST préstamo de libro sin ejemplares (error)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/prestamos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "prestamos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estudianteId\": {{estudianteId}},\n  \"libroId\": 3\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Mensaje: no tiene ejemplares\", () => pm.expect(pm.response.json().mensaje).to.include(\"no tiene ejemplares\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST préstamo de libro inexistente (error)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/prestamos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "prestamos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estudianteId\": {{estudianteId}},\n  \"libroId\": 999999\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Mensaje: El libro no existe\", () => pm.expect(pm.response.json().mensaje).to.include(\"El libro no existe\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT devolver préstamo",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/prestamos/{{prestamoId}}/devolucion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "prestamos",
+                "{{prestamoId}}",
+                "devolucion"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+                  "const p = pm.response.json();",
+                  "pm.test(\"Pasa a DEVUELTO y el ejemplar vuelve (3)\", () => {",
+                  "  pm.expect(p.estado).to.eql(\"DEVUELTO\");",
+                  "  pm.expect(p.libro.ejemplaresDisponibles).to.eql(3);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT devolver el mismo préstamo otra vez (error)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/prestamos/{{prestamoId}}/devolucion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "prestamos",
+                "{{prestamoId}}",
+                "devolucion"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Mensaje: ya fue devuelto\", () => pm.expect(pm.response.json().mensaje).to.include(\"ya fue devuelto\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT devolver préstamo inexistente (error)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/prestamos/999999/devolucion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "prestamos",
+                "999999",
+                "devolucion"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Mensaje: El préstamo no existe\", () => pm.expect(pm.response.json().mensaje).to.include(\"El préstamo no existe\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8081/api"
+    },
+    {
+      "key": "codigo",
+      "value": ""
+    },
+    {
+      "key": "libroId",
+      "value": ""
+    },
+    {
+      "key": "estudianteId",
+      "value": ""
+    },
+    {
+      "key": "prestamoId",
+      "value": ""
+    }
+  ]
+}

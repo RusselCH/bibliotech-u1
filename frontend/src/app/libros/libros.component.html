@@ -1,0 +1,58 @@
+<h2>Catálogo de libros</h2>
+
+@if (mensaje) { <div class="alerta ok" data-cy="mensaje-ok">{{ mensaje }}</div> }
+@if (error) { <div class="alerta mal" data-cy="mensaje-error">{{ error }}</div> }
+
+<section class="tarjeta">
+  <h3>Registrar libro</h3>
+  <form [formGroup]="form" (ngSubmit)="registrar()" novalidate>
+    <div class="fila">
+      <div>
+        <label for="isbn">ISBN</label>
+        <input id="isbn" formControlName="isbn" data-cy="isbn">
+        @if (invalido('isbn')) { <span class="error" data-cy="error-isbn">El ISBN es obligatorio</span> }
+      </div>
+      <div>
+        <label for="titulo">Título</label>
+        <input id="titulo" formControlName="titulo" data-cy="titulo">
+        @if (invalido('titulo')) { <span class="error" data-cy="error-titulo">El título es obligatorio</span> }
+      </div>
+      <div>
+        <label for="autor">Autor</label>
+        <input id="autor" formControlName="autor" data-cy="autor">
+        @if (invalido('autor')) { <span class="error" data-cy="error-autor">El autor es obligatorio</span> }
+      </div>
+      <div>
+        <label for="ejemplares">Ejemplares</label>
+        <input id="ejemplares" type="number" formControlName="ejemplaresDisponibles" data-cy="ejemplares">
+        @if (invalido('ejemplaresDisponibles')) {
+          <span class="error" data-cy="error-ejemplares">Los ejemplares no pueden ser negativos</span>
+        }
+      </div>
+    </div>
+    <button type="submit" data-cy="btn-registrar-libro">Registrar libro</button>
+  </form>
+</section>
+
+<section class="tarjeta">
+  <table data-cy="tabla-libros">
+    <thead>
+      <tr><th>ISBN</th><th>Título</th><th>Autor</th><th>Ejemplares</th><th>Estado</th></tr>
+    </thead>
+    <tbody>
+      @for (libro of libros; track libro.id) {
+        <tr data-cy="fila-libro">
+          <td>{{ libro.isbn }}</td>
+          <td>{{ libro.titulo }}</td>
+          <td>{{ libro.autor }}</td>
+          <td data-cy="ejemplares-libro">{{ libro.ejemplaresDisponibles }}</td>
+          <td [class.disponible]="libro.estado === 'DISPONIBLE'" [class.nodisponible]="libro.estado !== 'DISPONIBLE'">
+            {{ libro.estado }}
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="5">No hay libros registrados</td></tr>
+      }
+    </tbody>
+  </table>
+</section>

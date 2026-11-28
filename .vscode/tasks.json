@@ -1,0 +1,250 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "0. Verificar entorno (java, node)",
+      "type": "shell",
+      "command": "echo === JAVA === & java -version & echo === NODE === & node -v & call npm -v & powershell -NoProfile -ExecutionPolicy Bypass -File \"${workspaceFolder}\\docs\\capturar.ps1\" -nombre 00-entorno",
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "shell": {
+          "executable": "cmd.exe",
+          "args": [
+            "/d",
+            "/c"
+          ]
+        }
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": true,
+        "focus": false
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "1. Backend: mvn test (unitarias + Mockito)",
+      "type": "shell",
+      "command": "call mvnw.cmd -B test & powershell -NoProfile -ExecutionPolicy Bypass -File \"${workspaceFolder}\\docs\\capturar.ps1\" -nombre 01-mvn-test",
+      "options": {
+        "cwd": "${workspaceFolder}\\backend",
+        "shell": {
+          "executable": "cmd.exe",
+          "args": [
+            "/d",
+            "/c"
+          ]
+        }
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": true,
+        "focus": false
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "2. Backend: mvn verify (integracion + JaCoCo)",
+      "type": "shell",
+      "command": "call mvnw.cmd -B verify & powershell -NoProfile -ExecutionPolicy Bypass -File \"${workspaceFolder}\\docs\\capturar.ps1\" -nombre 02-mvn-verify",
+      "options": {
+        "cwd": "${workspaceFolder}\\backend",
+        "shell": {
+          "executable": "cmd.exe",
+          "args": [
+            "/d",
+            "/c"
+          ]
+        }
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": true,
+        "focus": false
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "3. Backend: levantar API (perfil demo)",
+      "type": "shell",
+      "command": "call mvnw.cmd -B spring-boot:run -Dspring-boot.run.profiles=demo",
+      "options": {
+        "cwd": "${workspaceFolder}\\backend",
+        "shell": {
+          "executable": "cmd.exe",
+          "args": [
+            "/d",
+            "/c"
+          ]
+        }
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true,
+        "focus": false
+      },
+      "problemMatcher": {
+        "owner": "bt",
+        "pattern": {
+          "regexp": "^__nunca__$"
+        },
+        "background": {
+          "activelyMatches": true,
+          "beginsPattern": ".",
+          "endsPattern": "(Started BibliotechApplication|Local:|compiled|ready)"
+        }
+      },
+      "isBackground": true
+    },
+    {
+      "label": "4. Frontend: npm install",
+      "type": "shell",
+      "command": "call npm install & powershell -NoProfile -ExecutionPolicy Bypass -File \"${workspaceFolder}\\docs\\capturar.ps1\" -nombre 04-npm-install",
+      "options": {
+        "cwd": "${workspaceFolder}\\frontend",
+        "shell": {
+          "executable": "cmd.exe",
+          "args": [
+            "/d",
+            "/c"
+          ]
+        }
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": true,
+        "focus": false
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "5. Frontend: ng test (cobertura)",
+      "type": "shell",
+      "command": "call npx ng test --watch=false --code-coverage & powershell -NoProfile -ExecutionPolicy Bypass -File \"${workspaceFolder}\\docs\\capturar.ps1\" -nombre 05-ng-test",
+      "options": {
+        "cwd": "${workspaceFolder}\\frontend",
+        "shell": {
+          "executable": "cmd.exe",
+          "args": [
+            "/d",
+            "/c"
+          ]
+        },
+        "env": {
+          "CHROME_BIN": "C:\\Program Files\\BraveSoftware\\Brave-Browser\\Application\\brave.exe"
+        }
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": true,
+        "focus": false
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "6. Frontend: levantar Angular (ng serve)",
+      "type": "shell",
+      "command": "call npx ng serve",
+      "options": {
+        "cwd": "${workspaceFolder}\\frontend",
+        "shell": {
+          "executable": "cmd.exe",
+          "args": [
+            "/d",
+            "/c"
+          ]
+        }
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true,
+        "focus": false
+      },
+      "problemMatcher": {
+        "owner": "bt",
+        "pattern": {
+          "regexp": "^__nunca__$"
+        },
+        "background": {
+          "activelyMatches": true,
+          "beginsPattern": ".",
+          "endsPattern": "(Started BibliotechApplication|Local:|compiled|ready)"
+        }
+      },
+      "isBackground": true
+    },
+    {
+      "label": "7. E2E: Cypress run",
+      "type": "shell",
+      "command": "call npm install & call npx cypress run & powershell -NoProfile -ExecutionPolicy Bypass -File \"${workspaceFolder}\\docs\\capturar.ps1\" -nombre 07-cypress",
+      "options": {
+        "cwd": "${workspaceFolder}\\e2e",
+        "shell": {
+          "executable": "cmd.exe",
+          "args": [
+            "/d",
+            "/c"
+          ]
+        }
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": true,
+        "focus": false
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "8. API: Newman",
+      "type": "shell",
+      "command": "call npx -y -p newman -p newman-reporter-htmlextra newman run postman\\coleccion.json -e postman\\entorno.json -r cli,htmlextra --reporter-htmlextra-export docs\\evidencias\\newman.html & powershell -NoProfile -ExecutionPolicy Bypass -File \"${workspaceFolder}\\docs\\capturar.ps1\" -nombre 08-newman",
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "shell": {
+          "executable": "cmd.exe",
+          "args": [
+            "/d",
+            "/c"
+          ]
+        }
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": true,
+        "focus": false
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "9. Capturar pantalla (en 6 s)",
+      "type": "shell",
+      "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"${workspaceFolder}\\docs\\capturar.ps1\" -nombre manual-%RANDOM% -espera 6",
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "shell": {
+          "executable": "cmd.exe",
+          "args": [
+            "/d",
+            "/c"
+          ]
+        }
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": true,
+        "focus": false
+      },
+      "problemMatcher": []
+    }
+  ]
+}

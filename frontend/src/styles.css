@@ -1,0 +1,17 @@
+body { font-family: "Segoe UI", Arial, sans-serif; margin: 0; background: #f4f6f9; color: #222; }
+h2 { color: #1f3a5f; margin-top: 0; }
+.tarjeta { background: #fff; border-radius: 8px; padding: 1rem 1.2rem; margin-bottom: 1.2rem; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 0.45rem; border-bottom: 1px solid #e3e6ea; }
+th { background: #eef2f7; }
+label { display: block; font-size: .85rem; margin-top: .5rem; }
+input, select { padding: .4rem; width: 100%; box-sizing: border-box; border: 1px solid #bbb; border-radius: 4px; }
+.fila { display: grid; grid-template-columns: repeat(4, 1fr); gap: .8rem; }
+button { margin-top: .8rem; padding: .45rem 1rem; border: 0; border-radius: 4px; background: #1f3a5f; color: #fff; cursor: pointer; }
+button.secundario { background: #6b7c93; margin-top: 0; }
+.error { color: #b00020; font-size: .8rem; }
+.alerta { padding: .6rem .8rem; border-radius: 4px; margin-bottom: 1rem; }
+.alerta.ok { background: #e3f4e8; color: #1b5e20; }
+.alerta.mal { background: #fde7ea; color: #b00020; }
+.disponible { color: #1b5e20; font-weight: 600; }
+.nodisponible { color: #b00020; font-weight: 600; }

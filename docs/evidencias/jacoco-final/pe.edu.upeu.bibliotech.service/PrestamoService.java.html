@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PrestamoService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">bibliotech</a> &gt; <a href="index.source.html" class="el_package">pe.edu.upeu.bibliotech.service</a> &gt; <span class="el_source">PrestamoService.java</span></div><h1>PrestamoService.java</h1><pre class="source lang-java linenums">package pe.edu.upeu.bibliotech.service;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import pe.edu.upeu.bibliotech.exception.RecursoNoEncontradoException;
+import pe.edu.upeu.bibliotech.exception.ReglaNegocioException;
+import pe.edu.upeu.bibliotech.model.*;
+import pe.edu.upeu.bibliotech.repository.EstudianteRepository;
+import pe.edu.upeu.bibliotech.repository.LibroRepository;
+import pe.edu.upeu.bibliotech.repository.PrestamoRepository;
+
+import java.time.LocalDate;
+import java.util.List;
+
+@Service
+public class PrestamoService {
+
+    static final int MAXIMO_PRESTAMOS_ACTIVOS = 3;
+
+    private final PrestamoRepository prestamoRepository;
+    private final LibroRepository libroRepository;
+    private final EstudianteRepository estudianteRepository;
+
+    public PrestamoService(PrestamoRepository prestamoRepository,
+                           LibroRepository libroRepository,
+<span class="fc" id="L26">                           EstudianteRepository estudianteRepository) {</span>
+<span class="fc" id="L27">        this.prestamoRepository = prestamoRepository;</span>
+<span class="fc" id="L28">        this.libroRepository = libroRepository;</span>
+<span class="fc" id="L29">        this.estudianteRepository = estudianteRepository;</span>
+<span class="fc" id="L30">    }</span>
+
+    public List&lt;Prestamo&gt; listar() {
+<span class="fc" id="L33">        return prestamoRepository.findAll();</span>
+    }
+
+    /** RN-03: registrar préstamo. */
+    @Transactional
+    public Prestamo registrarPrestamo(Long estudianteId, Long libroId) {
+<span class="fc" id="L39">        Libro libro = libroRepository.findById(libroId).orElse(null);</span>
+<span class="fc bfc" id="L40" title="All 2 branches covered.">        if (libro == null) {                                                     // D1</span>
+<span class="fc" id="L41">            throw new RecursoNoEncontradoException(&quot;El libro no existe&quot;);</span>
+        }
+<span class="fc bfc" id="L43" title="All 2 branches covered.">        if (libro.getEjemplaresDisponibles() &lt;= 0) {                             // D2</span>
+<span class="fc" id="L44">            throw new ReglaNegocioException(&quot;El libro no tiene ejemplares disponibles&quot;);</span>
+        }
+<span class="fc" id="L46">        Estudiante estudiante = buscarEstudiante(estudianteId);</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">        if (estudiante.getEstado() != EstadoEstudiante.ACTIVO) {                 // D3</span>
+<span class="fc" id="L48">            throw new ReglaNegocioException(&quot;El estudiante no está ACTIVO&quot;);</span>
+        }
+<span class="fc" id="L50">        long activos = prestamoRepository.countByEstudianteIdAndEstado(estudianteId, EstadoPrestamo.ACTIVO);</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">        if (activos &gt;= MAXIMO_PRESTAMOS_ACTIVOS) {                               // D4</span>
+<span class="fc" id="L52">            throw new ReglaNegocioException(&quot;El estudiante ya tiene 3 préstamos activos&quot;);</span>
+        }
+<span class="fc" id="L54">        libro.setEjemplaresDisponibles(libro.getEjemplaresDisponibles() - 1);</span>
+<span class="fc" id="L55">        libroRepository.save(libro);</span>
+<span class="fc" id="L56">        return prestamoRepository.save(</span>
+<span class="fc" id="L57">                new Prestamo(null, LocalDate.now(), EstadoPrestamo.ACTIVO, estudiante, libro));</span>
+    }
+
+    /** RN-04: devolver libro. */
+    @Transactional
+    public Prestamo devolverLibro(Long prestamoId) {
+<span class="fc" id="L63">        Prestamo prestamo = prestamoRepository.findById(prestamoId).orElse(null);</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        if (prestamo == null) {                                                  // D1</span>
+<span class="fc" id="L65">            throw new RecursoNoEncontradoException(&quot;El préstamo no existe&quot;);</span>
+        }
+<span class="fc bfc" id="L67" title="All 2 branches covered.">        if (prestamo.getEstado() != EstadoPrestamo.ACTIVO) {                     // D2</span>
+<span class="fc" id="L68">            throw new ReglaNegocioException(&quot;El préstamo ya fue devuelto&quot;);</span>
+        }
+<span class="fc" id="L70">        Libro libro = prestamo.getLibro();</span>
+<span class="fc" id="L71">        libro.setEjemplaresDisponibles(libro.getEjemplaresDisponibles() + 1);</span>
+<span class="fc" id="L72">        libroRepository.save(libro);</span>
+<span class="fc" id="L73">        prestamo.setEstado(EstadoPrestamo.DEVUELTO);</span>
+<span class="fc" id="L74">        return prestamoRepository.save(prestamo);</span>
+    }
+
+    private Estudiante buscarEstudiante(Long estudianteId) {
+<span class="fc" id="L78">        return estudianteRepository.findById(estudianteId)</span>
+<span class="fc" id="L79">                .orElseThrow(() -&gt; new RecursoNoEncontradoException(&quot;El estudiante no existe&quot;));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

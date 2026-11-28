@@ -1,0 +1,14 @@
+backend/target/
+frontend/node_modules/
+frontend/dist/
+frontend/coverage/
+frontend/.angular/
+e2e/node_modules/
+e2e/cypress/screenshots/
+e2e/cypress/videos/
+.idea/
+
+.env
+
+# Informes (se entregan aparte)
+docs/*.pdf

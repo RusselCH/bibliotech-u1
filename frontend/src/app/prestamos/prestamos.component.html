@@ -1,0 +1,75 @@
+<h2>Préstamos</h2>
+
+@if (mensaje) { <div class="alerta ok" data-cy="mensaje-ok">{{ mensaje }}</div> }
+@if (error) { <div class="alerta mal" data-cy="mensaje-error">{{ error }}</div> }
+
+<section class="tarjeta">
+  <h3>Registrar préstamo</h3>
+  <form [formGroup]="formPrestamo" (ngSubmit)="registrarPrestamo()">
+    <div class="fila">
+      <div>
+        <label for="estudiante">Estudiante</label>
+        <select id="estudiante" formControlName="estudianteId" data-cy="select-estudiante">
+          <option [ngValue]="null">-- Seleccione --</option>
+          @for (e of estudiantes; track e.id) {
+            <option [ngValue]="e.id">{{ e.nombre }} ({{ e.dni }} · {{ e.estado }})</option>
+          }
+        </select>
+      </div>
+      <div>
+        <label for="libro">Libro</label>
+        <select id="libro" formControlName="libroId" data-cy="select-libro">
+          <option [ngValue]="null">-- Seleccione --</option>
+          @for (l of libros; track l.id) {
+            <option [ngValue]="l.id">{{ l.titulo }} · {{ l.ejemplaresDisponibles }} ejemplares</option>
+          }
+        </select>
+      </div>
+    </div>
+    <button type="submit" data-cy="btn-prestar">Registrar préstamo</button>
+  </form>
+</section>
+
+<section class="tarjeta">
+  <h3>Préstamos registrados</h3>
+  <table data-cy="tabla-prestamos">
+    <thead>
+      <tr><th>#</th><th>Fecha</th><th>Estudiante</th><th>Libro</th><th>Estado</th><th></th></tr>
+    </thead>
+    <tbody>
+      @for (p of prestamos; track p.id) {
+        <tr data-cy="fila-prestamo">
+          <td>{{ p.id }}</td>
+          <td>{{ p.fechaPrestamo }}</td>
+          <td>{{ p.estudiante.nombre }}</td>
+          <td>{{ p.libro.titulo }}</td>
+          <td data-cy="estado-prestamo">{{ p.estado }}</td>
+          <td>
+            @if (p.estado === 'ACTIVO') {
+              <button type="button" class="secundario" (click)="devolver(p)" data-cy="btn-devolver">Devolver</button>
+            }
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="6">No hay préstamos registrados</td></tr>
+      }
+    </tbody>
+  </table>
+</section>
+
+<section class="tarjeta">
+  <h3>Registrar estudiante</h3>
+  <form [formGroup]="formEstudiante" (ngSubmit)="registrarEstudiante()" novalidate>
+    <div class="fila">
+      <div>
+        <label for="dni">DNI</label>
+        <input id="dni" formControlName="dni" maxlength="8" data-cy="dni">
+      </div>
+      <div>
+        <label for="nombre">Nombre</label>
+        <input id="nombre" formControlName="nombre" data-cy="nombre">
+      </div>
+    </div>
+    <button type="submit" data-cy="btn-registrar-estudiante">Registrar estudiante</button>
+  </form>
+</section>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Prestamo.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">bibliotech</a> &gt; <a href="index.source.html" class="el_package">pe.edu.upeu.bibliotech.model</a> &gt; <span class="el_source">Prestamo.java</span></div><h1>Prestamo.java</h1><pre class="source lang-java linenums">package pe.edu.upeu.bibliotech.model;
+
+import jakarta.persistence.*;
+import java.time.LocalDate;
+
+@Entity
+@Table(name = &quot;prestamos&quot;)
+public class Prestamo {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name = &quot;fecha_prestamo&quot;, nullable = false)
+    private LocalDate fechaPrestamo;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private EstadoPrestamo estado;
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = &quot;estudiante_id&quot;)
+    private Estudiante estudiante;
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = &quot;libro_id&quot;)
+    private Libro libro;
+
+<span class="fc" id="L29">    public Prestamo() { }</span>
+
+<span class="fc" id="L31">    public Prestamo(Long id, LocalDate fechaPrestamo, EstadoPrestamo estado, Estudiante estudiante, Libro libro) {</span>
+<span class="fc" id="L32">        this.id = id;</span>
+<span class="fc" id="L33">        this.fechaPrestamo = fechaPrestamo;</span>
+<span class="fc" id="L34">        this.estado = estado;</span>
+<span class="fc" id="L35">        this.estudiante = estudiante;</span>
+<span class="fc" id="L36">        this.libro = libro;</span>
+<span class="fc" id="L37">    }</span>
+
+<span class="fc" id="L39">    public Long getId() { return id; }</span>
+<span class="fc" id="L40">    public void setId(Long id) { this.id = id; }</span>
+<span class="fc" id="L41">    public LocalDate getFechaPrestamo() { return fechaPrestamo; }</span>
+<span class="fc" id="L42">    public void setFechaPrestamo(LocalDate fechaPrestamo) { this.fechaPrestamo = fechaPrestamo; }</span>
+<span class="fc" id="L43">    public EstadoPrestamo getEstado() { return estado; }</span>
+<span class="fc" id="L44">    public void setEstado(EstadoPrestamo estado) { this.estado = estado; }</span>
+<span class="fc" id="L45">    public Estudiante getEstudiante() { return estudiante; }</span>
+<span class="fc" id="L46">    public void setEstudiante(Estudiante estudiante) { this.estudiante = estudiante; }</span>
+<span class="fc" id="L47">    public Libro getLibro() { return libro; }</span>
+<span class="fc" id="L48">    public void setLibro(Libro libro) { this.libro = libro; }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
